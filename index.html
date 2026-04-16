@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Cold Email Sender</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230e0f11' rx='20'/><path d='M25 35 L75 55 L25 75' stroke='%23c8f75e' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><line x1='25' y1='35' x2='25' y2='75' stroke='%23c8f75e' stroke-width='3' stroke-linecap='round'/><line x1='75' y1='35' x2='75' y2='75' stroke='%23c8f75e' stroke-width='3' stroke-linecap='round'/></svg>">
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0e0f11;
+        --surface: #16181c;
+        --surface2: #1e2026;
+        --border: #2a2d35;
+        --accent: #c8f75e;
+        --text: #f0f0f0;
+        --muted: #6b7280;
+        --danger: #ff5e5e;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 1rem 4rem;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 580px;
+      }
+      .hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2.4rem;
+      }
+      .hdr-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+        animation: glow 2s ease-in-out infinite;
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 6px var(--accent);
+        }
+        50% {
+          box-shadow: 0 0 16px var(--accent);
+        }
+      }
+      .title {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .mono {
+        font-family: "DM Mono", monospace;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .cfg-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        padding: 6px 13px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        letter-spacing: 0.3px;
+      }
+      .cfg-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        background: var(--surface);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 2rem;
+      }
+      .tab {
+        flex: 1;
+        padding: 9px;
+        text-align: center;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        transition: all 0.2s;
+        border: none;
+        background: transparent;
+      }
+      .tab.active {
+        background: var(--surface2);
+        color: var(--accent);
+        border: 1px solid var(--border);
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      /* send */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.8rem;
+      }
+      .flabel {
+        display: block;
+        font-size: 11px;
+        font-family: "DM Mono", monospace;
+        color: var(--muted);
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+      }
+      .flabel em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      input[type="email"],
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: "DM Mono", monospace;
+        font-size: 14px;
+        padding: 11px 14px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      input[type="email"]:focus,
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border-color: var(--accent);
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        margin: 1.2rem 0 1.4rem;
+        flex-wrap: wrap;
+      }
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-size: 11.5px;
+        font-family: "DM Mono", monospace;
+        color: var(--muted);
+        flex: 1;
+        overflow: hidden;
+        min-width: 120px;
+      }
+      .chip span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cdot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--danger);
+      }
+      .cdot.ok {
+        background: var(--accent);
+      }
+      .send-btn {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent);
+        border: none;
+        border-radius: 9px;
+        color: #0e0f11;
+        font-family: "Syne", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .send-btn:hover:not(:disabled) {
+        background: #d4fa70;
+        transform: translateY(-1px);
+      }
+      .send-btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .send-btn:disabled {
+        background: var(--muted);
+        color: var(--bg);
+        cursor: not-allowed;
+        transform: none;
+      }
+      .auth-btn {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid #4285f4;
+        border-radius: 9px;
+        color: #4285f4;
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .auth-btn:hover {
+        background: #4285f4;
+        color: #fff;
+      }
+      .auth-btn.connected {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .auth-btn.connected:hover {
+        background: var(--accent);
+        color: var(--bg);
+      }
+
+      /* setup */
+      .sgroup {
+        margin-bottom: 1.5rem;
+      }
+      textarea {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: "DM Mono", monospace;
+        font-size: 12.5px;
+        padding: 12px 14px;
+        outline: none;
+        line-height: 1.7;
+        resize: vertical;
+        min-height: 190px;
+        transition: border 0.2s;
+      }
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      .drop {
+        background: var(--surface2);
+        border: 1.5px dashed var(--border);
+        border-radius: 10px;
+        padding: 1.4rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
+      .drop:hover,
+      .drop.drag {
+        border-color: var(--accent);
+        background: #191f13;
+      }
+      .drop input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+      }
+      .drop-icon {
+        font-size: 22px;
+        margin-bottom: 5px;
+      }
+      .drop p {
+        font-size: 12px;
+        font-family: "DM Mono", monospace;
+        color: var(--muted);
+      }
+      .drop-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-top: 4px;
+      }
+      .save-btn {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid var(--accent);
+        border-radius: 9px;
+        color: var(--accent);
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 1.4rem;
+      }
+      .save-btn:hover {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .ok-banner {
+        display: none;
+        align-items: center;
+        gap: 7px;
+        background: #111a0a;
+        border: 1px solid #3a5a15;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 12px;
+        font-family: "DM Mono", monospace;
+        color: var(--accent);
+        margin-top: 1rem;
+      }
+      .ok-banner.show {
+        display: flex;
+      }
+      .info-box {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 11.5px;
+        font-family: "DM Mono", monospace;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 1.2rem;
+      }
+      .info-box a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .info-box a:hover {
+        text-decoration: underline;
+      }
+
+      /* history */
+      .hist-empty {
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        padding: 8px 0;
+      }
+      .hlist {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .hitem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 9px 13px;
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+      }
+      .hitem .he {
+        color: var(--text);
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hitem .hd {
+        color: var(--muted);
+        font-size: 11px;
+        margin-left: 10px;
+        flex-shrink: 0;
+      }
+      .hitem .hu {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        margin-left: 8px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        flex-shrink: 0;
+        transition: color 0.2s;
+      }
+      .hitem .hu:hover {
+        color: var(--accent);
+      }
+      .danger-btn {
+        width: 100%;
+        padding: 11px;
+        background: transparent;
+        border: 1px solid var(--danger);
+        border-radius: 9px;
+        color: var(--danger);
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 1.2rem;
+      }
+      .danger-btn:hover {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      /* recent */
+      .recent {
+        margin-top: 1.6rem;
+      }
+      .rlabel {
+        font-size: 11px;
+        font-family: "DM Mono", monospace;
+        color: var(--muted);
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      /* spinner */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(0, 0, 0, 0.3);
+        border-top-color: #0e0f11;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: inline-block;
+      }
+
+      /* toast */
+      .toast {
+        position: fixed;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 10px 20px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-family: "DM Mono", monospace;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s;
+        z-index: 99;
+        white-space: nowrap;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast.ok {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .toast.err {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 768px) {
+        body {
+          padding: 1.5rem 0.75rem 3rem;
+        }
+        .wrap {
+          max-width: 100%;
+        }
+        .hdr {
+          margin-bottom: 1.8rem;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .hdr-left {
+          gap: 8px;
+        }
+        .title {
+          font-size: 18px;
+        }
+        .mono {
+          font-size: 10px;
+        }
+        .cfg-btn {
+          padding: 5px 10px;
+          font-size: 10px;
+        }
+        .tabs {
+          gap: 1px;
+          margin-bottom: 1.5rem;
+          border-radius: 8px;
+        }
+        .tab {
+          padding: 8px;
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .card {
+          padding: 1.2rem;
+        }
+        .flabel {
+          font-size: 10px;
+          margin-bottom: 6px;
+        }
+        input[type="email"],
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        textarea {
+          font-size: 14px;
+          padding: 9px 12px;
+        }
+        textarea {
+          min-height: 100px;
+        }
+        .chips {
+          flex-direction: column;
+          gap: 8px;
+          margin: 1rem 0;
+        }
+        .chip {
+          flex: none;
+          width: 100%;
+          min-width: unset;
+        }
+        .send-btn,
+        .auth-btn,
+        .save-btn,
+        .danger-btn {
+          padding: 11px;
+          font-size: 13px;
+        }
+        .info-box {
+          padding: 10px 12px;
+          font-size: 11px;
+          line-height: 1.5;
+        }
+        .drop {
+          padding: 1rem;
+        }
+        .drop-icon {
+          font-size: 18px;
+          margin-bottom: 4px;
+        }
+        .drop p {
+          font-size: 11px;
+        }
+        .hlist {
+          max-height: 250px;
+        }
+        .hitem {
+          padding: 8px 11px;
+          font-size: 11px;
+          flex-wrap: wrap;
+        }
+        .hitem .he {
+          flex: 1 1 100%;
+          margin-bottom: 4px;
+        }
+        .hitem .hd {
+          font-size: 10px;
+          margin-left: 0;
+        }
+        .hitem .hu {
+          flex: 1;
+          margin-left: 0;
+          margin-top: 4px;
+        }
+        .rlabel {
+          font-size: 10px;
+          margin-bottom: 6px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 1rem 0.5rem 2.5rem;
+        }
+        .hdr {
+          margin-bottom: 1.5rem;
+        }
+        .title {
+          font-size: 16px;
+        }
+        .tabs {
+          margin-bottom: 1.2rem;
+        }
+        .tab {
+          padding: 7px;
+          font-size: 11px;
+        }
+        .card {
+          padding: 1rem;
+        }
+        .flabel {
+          font-size: 9px;
+        }
+        input[type="email"],
+        input[type="text"],
+        input[type="password"],
+        textarea {
+          font-size: 16px;
+          padding: 8px 10px;
+        }
+        .send-btn,
+        .auth-btn,
+        .save-btn,
+        .danger-btn {
+          padding: 10px;
+          font-size: 12px;
+        }
+        .sgroup {
+          margin-bottom: 1rem;
+        }
+      }
+
+      /* Watermark */
+      .watermark {
+        position: fixed;
+        bottom: 12px;
+        right: 12px;
+        font-size: 10px;
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        opacity: 0.6;
+        text-decoration: none;
+        transition: opacity 0.3s;
+        z-index: 50;
+      }
+      .watermark:hover {
+        opacity: 1;
+        color: var(--accent);
+      }
+
+      @media (max-width: 480px) {
+        .watermark {
+          font-size: 8px;
+          bottom: 8px;
+          right: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hdr">
+        <div class="hdr-left">
+          <div class="pulse"></div>
+          <div>
+            <div class="title">Cold Email Sender</div>
+            <div class="mono">// one email at a time</div>
+          </div>
+        </div>
+        <button class="cfg-btn" onclick="go('setup')">⚙ setup</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="t-send" onclick="go('send')">
+          Send
+        </button>
+        <button class="tab" id="t-preview" onclick="go('preview')">
+          Preview
+        </button>
+        <button class="tab" id="t-setup" onclick="go('setup')">Setup</button>
+        <button class="tab" id="t-hist" onclick="go('hist')">History</button>
+      </div>
+
+      <!-- SEND -->
+      <div class="panel active" id="p-send">
+        <div class="card">
+          <button class="auth-btn" id="authBtn" onclick="handleAuth()">
+            <svg width="16" height="16" viewBox="0 0 48 48">
+              <path
+                fill="#ea4335"
+                d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.2-2.7-.5-4z"
+              />
+            </svg>
+            Connect Brevo to Send
+          </button>
+          <label class="flabel">HR Emails <em>*</em></label>
+          <textarea
+            id="hrEmails"
+            placeholder="Paste emails separated by comma, newline, or from Excel column&#10;Example:&#10;hr@company1.com&#10;hr@company2.com&#10;&#10;Or: hr@company1.com, hr@company2.com"
+            style="min-height: 120px; margin-bottom: 1rem"
+          ></textarea>
+          <div class="chips">
+            <div class="chip">
+              <span class="cdot" id="tdot"></span
+              ><span id="tstat">No template</span>
+            </div>
+            <div class="chip">
+              <span class="cdot" id="rdot"></span
+              ><span id="rstat">No resume</span>
+            </div>
+            <div class="chip">
+              <span class="cdot" id="gdot"></span
+              ><span id="gstat">Not connected</span>
+            </div>
+          </div>
+          <button class="send-btn" id="sendBtn" onclick="doSend()">
+            Send Email ↗
+          </button>
+        </div>
+        <div class="recent" id="recentWrap"></div>
+      </div>
+
+      <!-- SETUP -->
+      <div class="panel" id="p-setup">
+        <div class="info-box">
+          🔑 <strong>One-time Brevo setup:</strong><br />
+          1. Sign up free at
+          <a href="https://www.brevo.com/free/" target="_blank"
+            >brevo.com (300/day free)</a
+          ><br />
+          2. Go to Settings → SMTP & API<br />
+          3. Create API key (v3)<br />
+          4. Copy paste below and save.
+        </div>
+        <div class="sgroup">
+          <label class="flabel">Brevo API Key</label>
+          <input
+            type="text"
+            id="s_clientid"
+            placeholder="Your API key from Brevo dashboard"
+          />
+        </div>
+        <div class="sgroup">
+          <label class="flabel">Sender Email <em>*</em></label>
+          <input
+            type="email"
+            id="s_senderEmail"
+            placeholder="your.email@company.com"
+          />
+        </div>
+        <div class="sgroup">
+          <label class="flabel">Sender Name <em>*</em></label>
+          <input type="text" id="s_senderName" placeholder="Kartik Halkude" />
+        </div>
+        <div class="sgroup">
+          <label class="flabel">Email Subject</label>
+          <input
+            type="text"
+            id="s_subject"
+            placeholder="Application for Software Engineer Role"
+          />
+        </div>
+        <div class="sgroup">
+          <label class="flabel">Cold Email Body</label>
+          <textarea
+            id="s_template"
+            placeholder="Paste your complete cold email here. Exactly as you want it sent."
+          ></textarea>
+        </div>
+        <div class="sgroup">
+          <label class="flabel"
+            >Resume
+            <em style="color: var(--muted); font-style: normal; font-size: 10px"
+              >(PDF / DOCX — stored in browser)</em
+            ></label
+          >
+          <div class="drop" id="dropZone">
+            <input type="file" id="s_resume" accept=".pdf,.doc,.docx" />
+            <div class="drop-icon">📎</div>
+            <p>Click or drag your resume here</p>
+            <div class="drop-name" id="dropName"></div>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveSetup()">Save Settings</button>
+        <button
+          class="danger-btn"
+          onclick="clearAllSettings()"
+          style="margin-top: 1rem"
+        >
+          Clear All (Keep API Key)
+        </button>
+        <div class="ok-banner" id="okBanner">
+          ✓ Saved — go to Send tab and connect Brevo
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="panel" id="p-preview">
+        <div class="card">
+          <div class="flabel">Email Preview</div>
+          <div
+            style="
+              background: var(--surface2);
+              border: 1px solid var(--border);
+              border-radius: 8px;
+              padding: 1.2rem;
+              margin-bottom: 1rem;
+            "
+          >
+            <div
+              style="
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 12px;
+                margin-bottom: 12px;
+              "
+            >
+              <div style="font-size: 12px; color: var(--muted)">From:</div>
+              <div
+                id="previewFrom"
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--text);
+                  margin-bottom: 8px;
+                "
+              >
+                Not set
+              </div>
+              <div style="font-size: 12px; color: var(--muted)">To:</div>
+              <div
+                id="previewTo"
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--text);
+                  margin-bottom: 8px;
+                "
+              >
+                example@company.com
+              </div>
+              <div style="font-size: 12px; color: var(--muted)">Subject:</div>
+              <div
+                id="previewSubj"
+                style="font-size: 14px; font-weight: 600; color: var(--accent)"
+              >
+                Not set
+              </div>
+            </div>
+            <div
+              style="
+                background: var(--bg);
+                padding: 12px;
+                border-radius: 6px;
+                line-height: 1.6;
+                color: var(--text);
+                font-size: 13px;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+                font-family: &quot;Syne&quot;, sans-serif;
+              "
+              id="previewBody"
+            >
+              No template saved. Go to Setup and save your email template.
+            </div>
+          </div>
+          <button
+            class="save-btn"
+            onclick="refreshPreview()"
+            style="
+              background: var(--surface2);
+              border: 1px solid var(--border);
+              color: var(--accent);
+            "
+          >
+            Refresh Preview
+          </button>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="panel" id="p-hist">
+        <div class="flabel" style="margin-bottom: 10px">All sent emails</div>
+        <div class="hlist" id="histList"></div>
+        <button class="danger-btn" onclick="clearHist()">Clear History</button>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <a href="https://kartikhalkudeportfolio.netlify.app" target="_blank" rel="noopener noreferrer" class="watermark">built by kartikhalkude</a>
+
+    <script>
+      const S = {
+        g: (k) => {
+          try {
+            return localStorage.getItem(k);
+          } catch (e) {
+            return null;
+          }
+        },
+        s: (k, v) => {
+          try {
+            localStorage.setItem(k, v);
+          } catch (e) {}
+        },
+        d: (k) => {
+          try {
+            localStorage.removeItem(k);
+          } catch (e) {}
+        },
+      };
+
+      let brevoApiKey = null;
+
+      window.onload = () => {
+        loadSetup();
+        refreshChips();
+        renderRecent();
+        refreshPreview();
+      };
+
+      // ── Tab switch ──────────────────────────────────────────────────────────────
+      function go(t) {
+        ["send", "preview", "setup", "hist"].forEach((id) => {
+          document
+            .getElementById("p-" + id)
+            .classList.toggle("active", id === t);
+          document
+            .getElementById("t-" + id)
+            .classList.toggle("active", id === t);
+        });
+        if (t === "send") {
+          refreshChips();
+          renderRecent();
+        }
+        if (t === "hist") renderHist();
+        if (t === "preview") refreshPreview();
+      }
+
+      // ── Chips ───────────────────────────────────────────────────────────────────
+      function refreshChips() {
+        const tmpl = S.g("ce_tmpl"),
+          rname = S.g("ce_rname");
+        setChip(
+          "tdot",
+          "tstat",
+          !!tmpl,
+          tmpl ? "Template ready" : "No template",
+        );
+        setChip("rdot", "rstat", !!rname, rname || "No resume");
+        setChip(
+          "gdot",
+          "gstat",
+          !!brevoApiKey,
+          brevoApiKey ? "Brevo connected" : "Not connected",
+        );
+
+        const authBtn = document.getElementById("authBtn");
+        if (brevoApiKey) {
+          authBtn.className = "auth-btn connected";
+          authBtn.innerHTML = "✓ Brevo connected — click to reconnect";
+        } else {
+          authBtn.className = "auth-btn";
+          authBtn.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 48 48"><path fill="#ea4335" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.2-2.7-.5-4z"/></svg> Connect Brevo to Send';
+        }
+      }
+      function setChip(dotId, txtId, ok, msg) {
+        document.getElementById(dotId).classList.toggle("ok", ok);
+        document.getElementById(txtId).textContent = msg;
+      }
+
+      // ── Brevo Auth ───────────────────────────────────────────────────────────────
+      function handleAuth() {
+        const apiKey = S.g("ce_clientid");
+        if (!apiKey) {
+          showToast("Add your Brevo API Key in Setup first", "err");
+          go("setup");
+          return;
+        }
+        brevoApiKey = apiKey;
+        refreshChips();
+        showToast("Brevo API key loaded ✓", "ok");
+      }
+
+      // ── File drop ────────────────────────────────────────────────────────────────
+      const dz = document.getElementById("dropZone");
+      document
+        .getElementById("s_resume")
+        .addEventListener("change", function () {
+          if (this.files[0]) storeFile(this.files[0]);
+        });
+      dz.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dz.classList.add("drag");
+      });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("drag");
+        if (e.dataTransfer.files[0]) storeFile(e.dataTransfer.files[0]);
+      });
+
+      function storeFile(f) {
+        const r = new FileReader();
+        r.onload = (ev) => {
+          S.s("ce_rb64", ev.target.result);
+          S.s("ce_rname", f.name);
+          S.s("ce_rtype", f.type || "application/octet-stream");
+          document.getElementById("dropName").textContent = "✓ " + f.name;
+          showToast("Resume saved ✓", "ok");
+        };
+        r.readAsDataURL(f);
+      }
+
+      // ── Setup ────────────────────────────────────────────────────────────────────
+      function loadSetup() {
+        const cid = S.g("ce_clientid");
+        const sender = S.g("ce_sender");
+        const senderName = S.g("ce_senderName");
+        const subj = S.g("ce_subj");
+        const tmpl = S.g("ce_tmpl");
+        const rname = S.g("ce_rname");
+        if (cid) {
+          document.getElementById("s_clientid").value = cid;
+          brevoApiKey = cid;
+        }
+        if (sender) document.getElementById("s_senderEmail").value = sender;
+        if (senderName)
+          document.getElementById("s_senderName").value = senderName;
+        if (subj) document.getElementById("s_subject").value = subj;
+        if (tmpl) document.getElementById("s_template").value = tmpl;
+        if (rname)
+          document.getElementById("dropName").textContent = "✓ " + rname;
+      }
+
+      function saveSetup() {
+        const cid = document.getElementById("s_clientid").value.trim();
+        const sender = document.getElementById("s_senderEmail").value.trim();
+        const senderName = document.getElementById("s_senderName").value.trim();
+        const subj = document.getElementById("s_subject").value.trim();
+        const tmpl = document.getElementById("s_template").value.trim();
+        if (!cid) {
+          showToast("Add your Brevo API Key", "err");
+          return;
+        }
+        if (!sender) {
+          showToast("Add your sender email", "err");
+          return;
+        }
+        if (!senderName) {
+          showToast("Add your sender name", "err");
+          return;
+        }
+        if (!tmpl) {
+          showToast("Paste your email template first", "err");
+          return;
+        }
+        if (!subj) {
+          showToast("Add a subject line", "err");
+          return;
+        }
+        S.s("ce_clientid", cid);
+        S.s("ce_sender", sender);
+        S.s("ce_senderName", senderName);
+        S.s("ce_subj", subj);
+        S.s("ce_tmpl", tmpl);
+        brevoApiKey = cid;
+        document.getElementById("okBanner").classList.add("show");
+        showToast("Saved ✓", "ok");
+        refreshPreview();
+        setTimeout(() => go("send"), 1100);
+      }
+
+      function clearAllSettings() {
+        // Clear everything EXCEPT the Brevo API key
+        S.d("ce_sender");
+        S.d("ce_senderName");
+        S.d("ce_subj");
+        S.d("ce_tmpl");
+        S.d("ce_rb64");
+        S.d("ce_rname");
+        S.d("ce_rtype");
+        S.d("ce_hist");
+
+        // Clear form inputs
+        document.getElementById("s_senderEmail").value = "";
+        document.getElementById("s_senderName").value = "";
+        document.getElementById("s_subject").value = "";
+        document.getElementById("s_template").value = "";
+        document.getElementById("dropName").textContent = "";
+
+        // Keep API key (don't clear s_clientid)
+
+        showToast("Cleared all (API key saved) ✓", "ok");
+        refreshChips();
+        renderRecent();
+        renderHist();
+      }
+
+      function refreshPreview() {
+        const subj = S.g("ce_subj") || "Not set";
+        const tmpl =
+          S.g("ce_tmpl") ||
+          "No template saved. Go to Setup and save your email template.";
+        const sender = S.g("ce_sender") || "not-set@email.com";
+        const senderName = S.g("ce_senderName") || "Sender";
+
+        document.getElementById("previewFrom").textContent =
+          senderName + " <" + sender + ">";
+        document.getElementById("previewSubj").textContent = subj;
+        document.getElementById("previewBody").textContent = tmpl;
+      }
+
+      // ── Send via Brevo API ────────────────────────────────────────────────────────
+      async function doSend() {
+        const emailsText = document.getElementById("hrEmails").value.trim();
+        const tmpl = S.g("ce_tmpl");
+        const subj = S.g("ce_subj") || "Job Application";
+        const rb64 = S.g("ce_rb64");
+        const rname = S.g("ce_rname");
+        const rtype = S.g("ce_rtype") || "application/octet-stream";
+
+        // Parse emails from textarea (comma, newline, or space separated)
+        const emailList = emailsText
+          .split(/[,\n\s]+/)
+          .map((e) => e.trim())
+          .filter((e) => e.includes("@"));
+
+        if (emailList.length === 0) {
+          showToast("Enter at least one HR email", "err");
+          return;
+        }
+        if (!tmpl) {
+          showToast("No template saved — go to Setup", "err");
+          return;
+        }
+        if (!brevoApiKey) {
+          showToast("Connect Brevo first", "err");
+          handleAuth();
+          return;
+        }
+
+        const btn = document.getElementById("sendBtn");
+        btn.disabled = true;
+
+        let sent = 0;
+        let failed = 0;
+        const failedEmails = [];
+
+        try {
+          // Build Brevo API payload template
+          const sender = S.g("ce_sender");
+          const senderName = S.g("ce_senderName");
+
+          if (!sender) {
+            showToast(
+              "Sender email not found — go to Setup and save again",
+              "err",
+            );
+            btn.disabled = false;
+            btn.innerHTML = "Send Email ↗";
+            return;
+          }
+
+          // Send to each email
+          for (let i = 0; i < emailList.length; i++) {
+            const to = emailList[i];
+            btn.innerHTML =
+              '<span class="spinner"></span> Sending ' +
+              (i + 1) +
+              " of " +
+              emailList.length +
+              "…";
+
+            try {
+              const payload = {
+                sender: { email: sender, name: senderName || "Applicant" },
+                to: [{ email: to }],
+                subject: subj,
+                htmlContent: `<p>${tmpl.replace(/\n/g, "</p><p>")}</p>`,
+                replyTo: { email: sender },
+              };
+
+              // Add attachment if present
+              if (rb64 && rname) {
+                const fileData = rb64.split(",")[1]; // strip data:...;base64,
+                payload.attachment = [
+                  {
+                    content: fileData,
+                    name: rname,
+                  },
+                ];
+              }
+
+              const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+                method: "POST",
+                headers: {
+                  "api-key": brevoApiKey,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+              });
+
+              if (res.status === 401) {
+                brevoApiKey = null;
+                S.d("ce_clientid");
+                refreshChips();
+                showToast("Invalid API key — add a new one in Setup", "err");
+                btn.disabled = false;
+                btn.innerHTML = "Send Email ↗";
+                return;
+              }
+
+              if (!res.ok) {
+                const err = await res.json();
+                console.error("Brevo error for " + to + ":", err);
+                failed++;
+                failedEmails.push(to);
+              } else {
+                sent++;
+                addHist(to);
+              }
+            } catch (e) {
+              console.error("Error sending to " + to + ":", e);
+              failed++;
+              failedEmails.push(to);
+            }
+
+            // Small delay between emails to avoid rate limiting
+            if (i < emailList.length - 1) {
+              await new Promise((resolve) => setTimeout(resolve, 500));
+            }
+          }
+
+          // Show results
+          if (sent > 0) {
+            let msg = "Sent " + sent + " email" + (sent > 1 ? "s" : "");
+            if (failed > 0) {
+              msg += ", " + failed + " failed";
+            }
+            showToast(msg + " ✓", "ok");
+          } else {
+            showToast("Failed to send to all emails", "err");
+          }
+
+          document.getElementById("hrEmails").value = "";
+          refreshChips();
+          renderRecent();
+        } catch (e) {
+          showToast("Error: " + e.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "Send Email ↗";
+        }
+      }
+
+      // ── History ──────────────────────────────────────────────────────────────────
+      function getHist() {
+        try {
+          return JSON.parse(S.g("ce_hist") || "[]");
+        } catch (e) {
+          return [];
+        }
+      }
+      function addHist(email) {
+        const h = getHist();
+        if (h.length && h[0].email === email) return;
+        h.unshift({
+          email,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "2-digit",
+          }),
+        });
+        if (h.length > 100) h.pop();
+        S.s("ce_hist", JSON.stringify(h));
+      }
+      function clearHist() {
+        S.d("ce_hist");
+        renderHist();
+        renderRecent();
+        showToast("Cleared", "ok");
+      }
+
+      function renderRecent() {
+        const h = getHist().slice(0, 5);
+        const w = document.getElementById("recentWrap");
+        if (!h.length) {
+          w.innerHTML = "";
+          return;
+        }
+        w.innerHTML = `<div class="rlabel" style="margin-top:1.8rem">Recent</div>
+    <div class="hlist">${h.map((x) => hrow(x)).join("")}</div>`;
+      }
+      function renderHist() {
+        const h = getHist();
+        document.getElementById("histList").innerHTML = h.length
+          ? h.map((x) => hrow(x)).join("")
+          : '<div class="hist-empty">No emails sent yet</div>';
+      }
+      function hrow(x) {
+        return `<div class="hitem">
+    <span class="he">${x.email}</span>
+    <span class="hd">${x.date}</span>
+    <button class="hu" onclick="fillEmail('${x.email}')">↑ use</button>
+  </div>`;
+      }
+      function fillEmail(e) {
+        document.getElementById("hrEmails").value = e;
+        go("send");
+        document.getElementById("hrEmails").focus();
+      }
+
+      // ── Toast ────────────────────────────────────────────────────────────────────
+      function showToast(msg, type = "") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = "toast show " + type;
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => (t.className = "toast"), 2600);
+      }
+    </script>
+  </body>
+</html>
